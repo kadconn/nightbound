@@ -1,0 +1,56 @@
+{
+  "entity.vampire.ambient": {
+    "sounds": [
+      "nightbound:entity/vampire/ambient"
+    ],
+    "subtitle": "subtitles.nightbound.entity.vampire.ambient"
+  },
+  "entity.vampire.hurt": {
+    "sounds": [
+      "nightbound:entity/vampire/hurt"
+    ],
+    "subtitle": "subtitles.nightbound.entity.vampire.hurt"
+  },
+  "entity.vampire.death": {
+    "sounds": [
+      "nightbound:entity/vampire/death"
+    ],
+    "subtitle": "subtitles.nightbound.entity.vampire.death"
+  },
+  "entity.vampire.blink": {
+    "sounds": [
+      "nightbound:entity/vampire/blink"
+    ],
+    "subtitle": "subtitles.nightbound.entity.vampire.blink"
+  },
+  "player.vampire_bite": {
+    "sounds": [
+      "nightbound:player/vampire_bite"
+    ],
+    "subtitle": "subtitles.nightbound.player.vampire_bite"
+  },
+  "entity.werewolf.ambient": {
+    "sounds": [
+      "nightbound:entity/werewolf/ambient"
+    ],
+    "subtitle": "subtitles.nightbound.entity.werewolf.ambient"
+  },
+  "entity.werewolf.hurt": {
+    "sounds": [
+      "nightbound:entity/werewolf/hurt"
+    ],
+    "subtitle": "subtitles.nightbound.entity.werewolf.hurt"
+  },
+  "entity.werewolf.death": {
+    "sounds": [
+      "nightbound:entity/werewolf/death"
+    ],
+    "subtitle": "subtitles.nightbound.entity.werewolf.death"
+  },
+  "entity.werewolf.howl": {
+    "sounds": [
+      "nightbound:entity/werewolf/howl"
+    ],
+    "subtitle": "subtitles.nightbound.entity.werewolf.howl"
+  }
+}

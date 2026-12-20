@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "nightbound",
+  "version": "${version}",
+  "name": "Nightbound",
+  "description": "Vampires, werewolves and hunters. Be born cursed, hunt the night, or be hunted.",
+  "authors": ["You"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.nightbound.Nightbound"],
+    "client": ["com.nightbound.client.NightboundClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": [
+    {
+      "item": "nightbound:raw_silver"
+    },
+    {
+      "item": "nightbound:silver_ore"
+    }
+  ],
+  "result": {
+    "id": "nightbound:silver_ingot"
+  },
+  "experience": 0.7,
+  "cookingtime": 100
+}
