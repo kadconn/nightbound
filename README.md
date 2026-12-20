@@ -1,6 +1,6 @@
 # Nightbound — Fabric 1.21.1 (Java 21)
 
-Mod sobrenatural: vampiros, lobisomens e caçadores. **Fase 1 (base jogável).**
+Mod sobrenatural: vampiros, lobisomens e caçadores. **Fase 2 (base + sistema de habilidades).**
 
 ## Como compilar
 1. Instale o JDK 21.
@@ -12,7 +12,9 @@ Mod sobrenatural: vampiros, lobisomens e caçadores. **Fase 1 (base jogável).**
 ## O que já existe
 - **Origem do jogador** (humano / vampiro / lobisomem / caçador), salva no jogador e sincronizada com o cliente.
   Ao entrar pela 1ª vez: 2% vampiro, 2% lobisomem. `/nightbound race <origem>` e `/nightbound blood <0-100>` (op).
-- **Vampiro:** barra de sangue (HUD), queima ao sol (capacete protege), visão noturna, força/velocidade/regeneração
+- **Habilidades (tecla K):** pontos ganhos ao matar mobs hostis (1) e Vampiros/Lobisomens (3). 9 habilidades por origem,
+  incluindo avançadas com pré-requisito: **Daywalker** (vampiro: imunidade ao sol), Elo Lunar, Maestria em Prata.
+- **Vampiro:** O capacete NÃO protege do sol; só as habilidades Resistência ao Sol / Daywalker. Barra de sangue (HUD), queima ao sol (capacete protege), visão noturna, força/velocidade/regeneração
   enquanto alimentado, fraqueza e dano ao zerar. Mordida: agachado + mão vazia em uma criatura.
 - **Lobisomem:** buffs à noite, mais fortes na lua cheia.
 - **Caçador:** Instinto de Caçador (destaca criaturas da noite a 16 blocos), imune a maldições.

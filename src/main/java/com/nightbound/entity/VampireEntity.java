@@ -6,7 +6,6 @@ import com.nightbound.Race;
 import com.nightbound.Races;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -62,8 +61,7 @@ public class VampireEntity extends HostileEntity {
 	@Override
 	public void tickMovement() {
 		if (!this.getWorld().isClient && this.age % 20 == 0 && this.getWorld().isDay() && !this.getWorld().isRaining()
-			&& this.getWorld().getDimension().hasSkyLight() && this.getWorld().isSkyVisible(this.getBlockPos())
-			&& this.getEquippedStack(EquipmentSlot.HEAD).isEmpty() && !this.isTouchingWater()) {
+			&& this.getWorld().getDimension().hasSkyLight() && this.getWorld().isSkyVisible(this.getBlockPos()) && !this.isTouchingWater()) {
 			this.setOnFireFor(6);
 		}
 		super.tickMovement();

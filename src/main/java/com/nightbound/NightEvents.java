@@ -1,16 +1,20 @@
 package com.nightbound;
 
+import com.nightbound.entity.VampireEntity;
+import com.nightbound.entity.WerewolfEntity;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -42,6 +46,14 @@ public final class NightEvents {
 			else ModNetworking.sync(newP);
 		});
 
+		// Pontos de habilidade: matar criaturas hostis rende pontos para quem não é humano comum.
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (!(source.getAttacker() instanceof ServerPlayerEntity sp) || entity == sp) return;
+			if (Races.of(sp) == Race.HUMAN) return;
+			int pts = (entity instanceof VampireEntity || entity instanceof WerewolfEntity) ? 3 : entity instanceof HostileEntity ? 1 : 0;
+			if (pts > 0) ModData.addPoints(sp, pts);
+		});
+
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTicks() % 20 != 0) return;
 			for (ServerPlayerEntity p : server.getPlayerManager().getPlayerList()) {
@@ -61,11 +73,13 @@ public final class NightEvents {
 			if (!(player instanceof ServerPlayerEntity sp) || !(entity instanceof LivingEntity target)) return ActionResult.PASS;
 			if (Races.of(sp) != Race.VAMPIRE || !sp.isSneaking() || !sp.getMainHandStack().isEmpty()) return ActionResult.PASS;
 			if (Races.of(target) == Race.VAMPIRE) return ActionResult.PASS;
+			boolean sanguine = ModData.has(sp, Skill.SANGUINE_BITE);
 			if (target.damage(sp.getDamageSources().magic(), 3.0f)) {
 				PlayerData d = ModData.get(sp);
-				ModData.set(sp, d.withBlood(d.blood() + 12f));
+				ModData.set(sp, d.withBlood(d.blood() + (sanguine ? 20f : 12f)));
+				if (sanguine) sp.heal(2.0f);
 				ServerWorld sw = sp.getServerWorld();
-				sw.playSound(null, sp.getBlockPos(), ModSounds.VAMPIRE_BITE, net.minecraft.sound.SoundCategory.PLAYERS, 1f, 1f);
+				sw.playSound(null, sp.getBlockPos(), ModSounds.VAMPIRE_BITE, SoundCategory.PLAYERS, 1f, 1f);
 				sw.spawnParticles(new DustParticleEffect(new Vector3f(0.7f, 0.03f, 0.1f), 1.2f), target.getX(), target.getBodyY(0.6), target.getZ(), 14, 0.25, 0.3, 0.25, 0.0);
 			}
 			return ActionResult.SUCCESS;
@@ -74,14 +88,17 @@ public final class NightEvents {
 
 	private static void tickVampire(ServerPlayerEntity p) {
 		PlayerData d = ModData.get(p);
-		float blood = d.blood() - (p.isSprinting() ? 0.30f : 0.15f);
+		float drain = p.isSprinting() ? 0.30f : 0.15f;
+		if (d.has(Skill.BLOOD_ECONOMY)) drain *= 0.6f;
+		float blood = d.blood() - drain;
 		ServerWorld w = p.getServerWorld();
 
-		boolean sun = w.isDay() && !w.isRaining() && w.getDimension().hasSkyLight() && w.isSkyVisible(p.getBlockPos())
-			&& p.getEquippedStack(EquipmentSlot.HEAD).isEmpty() && !p.isTouchingWater();
-		if (sun) {
-			p.setOnFireFor(5);
-			blood -= 0.4f;
+		// O capacete NÃO protege. Só a habilidade avançada Daywalker (ou Sun Resistance, parcialmente).
+		boolean exposed = w.isDay() && !w.isRaining() && w.getDimension().hasSkyLight() && w.isSkyVisible(p.getBlockPos()) && !p.isTouchingWater();
+		if (exposed && !d.has(Skill.DAYWALKER)) {
+			boolean resist = d.has(Skill.SUN_RESISTANCE);
+			p.setOnFireFor(resist ? 2 : 5);
+			blood -= resist ? 0.2f : 0.4f;
 		}
 		blood = Math.max(0f, blood);
 		ModData.set(p, d.withBlood(blood));
@@ -108,18 +125,22 @@ public final class NightEvents {
 
 	private static void tickWerewolf(ServerPlayerEntity p) {
 		ServerWorld w = p.getServerWorld();
-		if (!w.getDimension().hasSkyLight() || w.isDay()) return;
-		boolean full = w.getMoonPhase() == 0;
-		int amp = full ? 1 : 0;
+		if (!w.getDimension().hasSkyLight()) return;
+		PlayerData d = ModData.get(p);
+		boolean day = w.isDay();
+		if (day && !d.has(Skill.MOON_BOND)) return;
+		boolean full = !day && w.getMoonPhase() == 0;
+		int amp = day ? 0 : (full ? 1 : 0) + (d.has(Skill.FERAL_CLAWS) ? 1 : 0);
 		p.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 60, amp, true, false, false));
-		p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 60, amp, true, false, false));
-		p.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST, 60, 1, true, false, false));
-		p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 60, 0, true, false, false));
-		p.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 260, 0, true, false, false));
+		p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 60, day ? 0 : (full ? 1 : 0), true, false, false));
+		p.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST, 60, day ? 0 : 1, true, false, false));
+		p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 60, !day && d.has(Skill.THICK_HIDE) ? 1 : 0, true, false, false));
+		if (!day) p.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 260, 0, true, false, false));
 	}
 
 	private static void tickHunter(ServerPlayerEntity p) {
-		Box box = p.getBoundingBox().expand(16);
+		double range = ModData.has(p, Skill.KEEN_EYES) ? 32 : 16;
+		Box box = p.getBoundingBox().expand(range);
 		for (LivingEntity e : p.getServerWorld().getEntitiesByClass(LivingEntity.class, box, x -> x != p && Races.isSupernatural(x))) {
 			e.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 40, 0, true, false, false));
 		}

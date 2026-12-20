@@ -25,7 +25,9 @@ public class SilverSwordItem extends SwordItem {
 		boolean result = super.postHit(stack, target, attacker);
 		if (Races.isSupernatural(target) && target.getWorld() instanceof ServerWorld sw) {
 			target.timeUntilRegen = 0;
-			target.damage(attacker.getDamageSources().indirectMagic(attacker, attacker), 4.0f);
+			float bonus = 4.0f;
+			if (attacker instanceof net.minecraft.server.network.ServerPlayerEntity sp && com.nightbound.ModData.has(sp, com.nightbound.Skill.SILVER_MASTERY)) bonus += 2.0f;
+			target.damage(attacker.getDamageSources().indirectMagic(attacker, attacker), bonus);
 			target.setOnFireFor(4);
 			target.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 100, 0), attacker);
 			sw.spawnParticles(ParticleTypes.ENCHANTED_HIT, target.getX(), target.getBodyY(0.6), target.getZ(), 14, 0.3, 0.4, 0.3, 0.2);

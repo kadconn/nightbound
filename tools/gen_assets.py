@@ -413,6 +413,22 @@ def build_json():
         "msg.nightbound.turned_werewolf": "Você foi dilacerado. A maldição toma conta... agora você é um Lobisomem.",
         "msg.nightbound.race_set": "Origem definida para %s.", "msg.nightbound.blood_set": "Sangue definido para %s.",
     })
+    sk = {
+        "blood_economy": ("Blood Economy", "Blood drains 40% slower.", "Economia de Sangue", "O sangue se esgota 40% mais devagar."),
+        "sanguine_bite": ("Sanguine Bite", "Bites restore more blood and heal you.", "Mordida Sanguínea", "Mordidas restauram mais sangue e curam você."),
+        "sun_resistance": ("Sun Resistance", "Sunlight burns for less time and drains less blood.", "Resistência ao Sol", "O sol queima por menos tempo e drena menos sangue."),
+        "daywalker": ("Daywalker", "ADVANCED. Sunlight no longer harms you at all. Helmets never protect you.", "Caminhante Diurno", "AVANÇADA. O sol não te machuca mais. Capacetes nunca protegem."),
+        "feral_claws": ("Feral Claws", "+1 Strength level at night.", "Garras Ferais", "+1 nível de Força à noite."),
+        "thick_hide": ("Thick Hide", "Extra Resistance at night.", "Couro Grosso", "Resistência extra à noite."),
+        "moon_bond": ("Moon Bond", "ADVANCED. Your gifts also work (weaker) during the day.", "Elo Lunar", "AVANÇADA. Seus dons também funcionam (mais fracos) de dia."),
+        "keen_eyes": ("Keen Eyes", "Hunter's Instinct range doubled.", "Olhos Aguçados", "Alcance do Instinto de Caçador dobrado."),
+        "silver_mastery": ("Silver Mastery", "ADVANCED. Silver weapons deal +2 extra damage.", "Maestria em Prata", "AVANÇADA. Armas de prata causam +2 de dano extra."),
+    }
+    for k, (en_n, en_d, pt_n, pt_d) in sk.items():
+        en["skill.nightbound." + k] = en_n; en["skill.nightbound." + k + ".desc"] = en_d
+        pt["skill.nightbound." + k] = pt_n; pt["skill.nightbound." + k + ".desc"] = pt_d
+    en.update({"msg.nightbound.points": "+%s skill point(s)", "screen.nightbound.points": "Skill points: %s", "skill.nightbound.requires": "Requires: %s"})
+    pt.update({"msg.nightbound.points": "+%s ponto(s) de habilidade", "screen.nightbound.points": "Pontos: %s", "skill.nightbound.requires": "Requer: %s"})
     wjson(os.path.join(A, "lang", "en_us.json"), en)
     wjson(os.path.join(A, "lang", "pt_br.json"), pt)
 

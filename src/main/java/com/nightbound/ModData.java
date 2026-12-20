@@ -29,6 +29,15 @@ public final class ModData {
 		set(p, get(p).withRace(r).withBlood(100f));
 	}
 
+	public static boolean has(ServerPlayerEntity p, Skill s) {
+		return get(p).has(s);
+	}
+
+	public static void addPoints(ServerPlayerEntity p, int n) {
+		set(p, get(p).withPoints(get(p).points() + n));
+		p.sendMessage(Text.translatable("msg.nightbound.points", n), true);
+	}
+
 	/** Infecção por mordida/ataque de criatura. Só humanos podem ser transformados; caçadores são imunes. */
 	public static void infect(ServerPlayerEntity p, Race target) {
 		if (Races.of(p) != Race.HUMAN) return;

@@ -12,6 +12,10 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+
 public class NightboundClient implements ClientModInitializer {
 	private static KeyBinding sheetKey;
 
@@ -21,8 +25,16 @@ public class NightboundClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.WEREWOLF, ctx -> new SupernaturalRenderer<com.nightbound.entity.WerewolfEntity>(ctx, "werewolf"));
 
 		ClientPlayNetworking.registerGlobalReceiver(SyncPayload.ID, (payload, context) -> {
-			ClientState.race = Race.fromId(payload.race());
+			Race newRace = Race.fromId(payload.race());
+			Set<String> newSkills = payload.skills().isEmpty() ? new HashSet<>() : new HashSet<>(Arrays.asList(payload.skills().split(",")));
+			boolean changed = newRace != ClientState.race || payload.points() != ClientState.points || !newSkills.equals(ClientState.skills);
+			ClientState.race = newRace;
 			ClientState.blood = payload.blood();
+			ClientState.points = payload.points();
+			ClientState.skills = newSkills;
+			if (changed && context.client().currentScreen instanceof CharacterSheetScreen) {
+				context.client().setScreen(new CharacterSheetScreen());
+			}
 		});
 
 		BloodHud.init();
